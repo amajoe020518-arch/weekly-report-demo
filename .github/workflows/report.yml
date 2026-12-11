@@ -1,0 +1,17 @@
+name: Weekly report
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh issue list --state open --limit 100 > open.txt
+      - run: echo "### Open issues: $(wc -l < open.txt)" >> "$GITHUB_STEP_SUMMARY"
+      - run: gh issue create --title "Weekly report $(date +%F)" --body-file open.txt --label report
